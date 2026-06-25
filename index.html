@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolymerHub 2.0 | Enciclopédia Interativa dos Polímeros</title>
+    <meta name="description" content="Plataforma científica e industrial para análise, comparação e estudo avançado de polímeros e processos de transformação de plásticos.">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ==========================================
+           DESIGN SYSTEM & VARIÁVEIS (CSS AVANÇADO)
+           ========================================== */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.75);
+            --border-glass: rgba(226, 232, 240, 0.8);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --color-primary: #2563EB;
+            --color-secondary: #06B6D4;
+            --color-accent: #10B981;
+            --color-dark: #0f172a;
+            
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.05);
+            --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 12px;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.8);
+            --border-glass: rgba(37, 99, 235, 0.15);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        *:focus-visible {
+            outline: 3px solid var(--color-secondary);
+            outline-offset: 2px;
+        }
+
+        /* ==========================================
+           LAYOUT & HEADER
+           ========================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--color-secondary); }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--color-primary);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        .theme-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        /* ==========================================
+           VIEWS E SEÇÕES
+           ========================================== */
+        .view-section {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 2rem 60px 2rem;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .view-section.active-view { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================
+           HERO SECTION
+           ========================================== */
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(6, 182, 212, 0.05) 100%);
+            border-radius: var(--radius);
+            padding: 4rem 3rem;
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+            margin-bottom: 3rem;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2rem; }
+
+        .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+        .btn-secondary { background-color: transparent; border: 1px solid var(--border-glass); color: var(--text-main); }
+        .btn-secondary:hover { background: rgba(0,0,0,0.02); color: var(--color-primary); }
+
+        /* ==========================================
+           GRID & CARD SYSTEM WITH IMAGES
+           ========================================== */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius);
+            padding: 0;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-primary);
+        }
+
+        .card-body { padding: 1.5rem; }
+
+        /* Espaço de Renderização Visual do Polímero */
+        .polymer-visual-box {
+            width: 100%;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .polymer-visual-box i {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .polymer-visual-box .visual-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* ==========================================
+           DASHBOARD ANALÍTICO
+           ========================================== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2rem;
+        }
+
+        .chart-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .chart-container { position: relative; height: 300px; width: 100%; }
+
+        /* ==========================================
+           BIBLIOTECA & FILTROS
+           ========================================== */
+        .filter-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-input-wrapper { position: relative; flex: 1; min-width: 280px; }
+        .search-input-wrapper i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .search-control {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-glass);
+            background: var(--bg-primary);
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .filter-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        .tag-btn {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-glass);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-main);
+        }
+
+        .tag-btn.active, .tag-btn:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .property-bar-wrapper { margin-bottom: 0.75rem; }
+        .property-labels { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem; }
+        .property-track { background: var(--border-glass); height: 6px; border-radius: 4px; overflow: hidden; }
+        .property-fill { height: 100%; background: linear-gradient(to right, var(--color-secondary), var(--color-primary)); border-radius: 4px; width: 0%; transition: width 1s ease-in-out; }
+
+        /* ==========================================
+           COMPARADOR DE MATERIAIS COM PAINEL VISUAL
+           ========================================== */
+        .compare-visual-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .compare-image-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .compare-table th, .compare-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-glass); }
+        .compare-table th { background: rgba(37, 99, 235, 0.05); color: var(--text-main); }
+
+        /* ==========================================
+           QUIZ DE SELEÇÃO DE MATERIAIS
+           ========================================== */
+        .quiz-container { max-width: 800px; margin: 0 auto; background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius); padding: 3rem; box-shadow: var(--shadow-md); }
+        .progress-bar-container { background: var(--border-glass); height: 6px; border-radius: 3px; margin-bottom: 2rem; }
+        .progress-bar-fill { background: var(--color-accent); height: 100%; width: 0%; transition: var(--transition); }
+        
+        .options-list { list-style: none; margin: 2rem 0; }
+        .option-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-glass);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .option-item:hover, .option-item.selected { 
+            border-color: var(--color-primary); 
+            background: rgba(37, 99, 235, 0.05); 
+        }
+
+        .result-material-box {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-glass);
+            margin-top: 2rem;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        /* ==========================================
+           TIMELINE HISTÓRICA
+           ========================================== */
+        .timeline-container { position: relative; max-width: 1000px; margin: 0 auto; padding: 2rem 0; }
+        .timeline-container::before { content: ''; position: absolute; left: 50%; top: 0; width: 4px; height: 100%; background: var(--border-glass); transform: translateX(-50%); }
+        .timeline-item { width: 50%; padding: 2rem; position: relative; }
+        .timeline-item:nth-child(even) { left: 50%; }
+        
+        .timeline-item::after {
+            content: ''; position: absolute; width: 16px; height: 16px; background: var(--color-secondary); border: 4px solid var(--bg-primary); border-radius: 50%; top: 2.5rem; right: -10px; z-index: 5;
+        }
+        .timeline-item:nth-child(even)::after { left: -10px; }
+        .timeline-content { background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--border-glass); box-shadow: var(--shadow-md); }
+
+        /* ==========================================
+           ESTILOS EXCLUSIVOS DO MANUAL DO TÉCNICO
+           ========================================== */
+        .tech-section-title {
+            border-left: 5px solid var(--color-primary);
+            padding-left: 10px;
+            margin: 2rem 0 1rem 0;
+            color: var(--text-main);
+        }
+        .tech-list {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .tech-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 968px) {
+            .dashboard-grid, .compare-visual-container { grid-template-columns: 1fr; }
+            .nav-menu { display: none; }
+            .timeline-container::before { left: 20px; }
+            .timeline-item { width: 100%; left: 0 !important; padding-left: 50px; }
+            .timeline-item::after { left: 12px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header role="banner">
+        <nav class="nav-container" aria-label="Menu Principal">
+            <a href="#" class="logo" onclick="app.navigate('home')">
+                <i class="fa-solid fa-circle-nodes"></i> POLYMER<span>HUB 2.0</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a class="nav-link active" onclick="app.navigate('home')" role="button">Home</a></li>
+                <li><a class="nav-link" onclick="app.navigate('biblioteca')" role="button">Biblioteca</a></li>
+                <li><a class="nav-link" onclick="app.navigate('tecnico')" role="button">Manual do Técnico</a></li>
+                <li><a class="nav-link" onclick="app.navigate('comparador')" role="button">Comparador</a></li>
+                <li><a class="nav-link" onclick="app.navigate('dashboard')" role="button">Dashboard</a></li>
+                <li><a class="nav-link" onclick="app.navigate('quiz')" role="button">Seletor de Material</a></li>
+                <li><a class="nav-link" onclick="app.navigate('timeline')" role="button">Linha do Tempo</a></li>
+            </ul>
+            <div class="header-actions">
+                <button class="theme-toggle-btn" id="theme-btn" onclick="app.toggleTheme()" aria-label="Alternar Tema Escuro/Claro">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+
+        <section id="view-home" class="view-section active-view">
+            <div class="hero">
+                <canvas id="hero-canvas"></canvas>
+                <div class="hero-content">
+                    <h1>Enciclopédia Interativa dos Polímeros</h1>
+                    <p>Explore a ciência macromolecular, simule dados industriais e compare propriedades de materiais para engenharia e transformação plástica com precisão analítica avançada.</p>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="app.navigate('biblioteca')"><i class="fa-solid fa-flask"></i> Explorar Biblioteca</button>
+                        <button class="btn btn-secondary" onclick="app.navigate('tecnico')"><i class="fa-solid fa-book-tunnel"></i> Conteúdo Técnico</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Fundamentos da Ciência dos Polímeros</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fa-solid fa-cubes-stacked" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 1rem;"></i>
+                        <h3>O que são Polímeros?</h3>
+                        <p>Polímeros são macromoléculas formadas a partir de unidades estruturais menores que se repetem, conhecidas como <strong>monômeros</strong>, conectadas por ligações covalentes estáveis.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fa-solid fa-diagram-predecessor" style="font-size: 2rem; color: var(--color-secondary); margin-bottom: 1rem;"></i>
+                        <h3>Mecanismos de Polimerização</h3>
+                        <p>Ocorrem principalmente por duas rotas físico-químicas distintas: <strong>Adição</strong> (monômeros insaturados se unem sem subprodutos) e <strong>Condensação</strong> (com liberação de pequenas moléculas como H2O).</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fa-solid fa-dna" style="font-size: 2rem; color: var(--color-accent); margin-bottom: 1rem;"></i>
+                        <h3>Arquiteturas Macromoleculares</h3>
+                        <p>As propriedades mecânicas e térmicas finais dos plásticos dependem de sua estrutura geométrica tridimensional de cadeias lineares, ramificadas ou reticuladas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-biblioteca" class="view-section">
+            <h2>Biblioteca Técnica de Materiais</h2>
+            <div class="filter-bar">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-poly" class="search-control" placeholder="Buscar por sigla, nome, inventor ou aplicação (Ex: PP, Injeção)..." oninput="app.filterPolymers()">
+                </div>
+                <div class="filter-tags" id="filter-tags-container">
+                    <button class="tag-btn active" onclick="app.setFilterType('all')">Todos</button>
+                    <button class="tag-btn" onclick="app.setFilterType('Termoplástico')">Termoplásticos</button>
+                    <button class="tag-btn" onclick="app.setFilterType('Termofixo')">Termofixos</button>
+                    <button class="tag-btn" onclick="app.setFilterType('Elastômero')">Elastômeros</button>
+                    <button class="tag-btn" onclick="app.setFilterType('Bioplástico')">Bioplásticos</button>
+                </div>
+            </div>
+
+            <div id="polymers-grid" class="grid-3"></div>
+        </section>
+
+        <section id="view-tecnico" class="view-section">
+            <h2>Manual Avançado do Técnico em Plástico</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Compilado de engenharia, parâmetros operacionais de chão de fábrica e ciência dos polímeros.</p>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fa-solid fa-microscope" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 1rem;"></i>
+                        <h3>1. Ciência e Caracterização</h3>
+                        <p>Estudo aprofundado da estrutura íntima e comportamento térmico macromolecular.</p>
+                        <h4 class="tech-section-title">Estrutura Molecular</h4>
+                        <ul class="tech-list">
+                            <li><strong>Amorfos:</strong> Cadeias desorganizadas. Excelente transparência e contração uniforme (ex: PS, PMMA, PC, SAN).</li>
+                            <li><strong>Semicristalinos:</strong> Regiões altamente ordenadas. Alta opacidade, excelente resistência química e mecânica (ex: PE, PP, PA, PEEK).</li>
+                        </ul>
+                        <h4 class="tech-section-title">Comportamento Térmico</h4>
+                        <ul class="tech-list">
+                            <li><strong>Tg (Transição Vítrea):</strong> Temperatura onde o polímero muda do estado vítreo (rígido) para o gomoso (flexível).</li>
+                            <li><strong>Tm (Fusão Cristalina):</strong> Temperatura de quebra das regiões cristalinas em polímeros semicristalinos.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fa-solid fa-industry" style="font-size: 2rem; color: var(--color-secondary); margin-bottom: 1rem;"></i>
+                        <h3>2. Processos de Transformação</h3>
+                        <p>Diretrizes operacionais e fichas de regulagem para o setup de maquinários industriais.</p>
+                        <h4 class="tech-section-title">Moldagem por Injeção</h4>
+                        <p style="font-size:0.9rem; margin-bottom:0.5rem;">Controle preciso do ciclo de injeção, cálculo exato da força de fechamento e definição do perfil de temperaturas por zonas do canhão.</p>
+                        <h4 class="tech-section-title">Extrusão e Sopro</h4>
+                        <p style="font-size:0.9rem;">Geometria precisa de rosca (alimentação, compressão e dosagem) para filmes ou perfis; programação nativa de parison no sopro.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fa-solid fa-gauge-high" style="font-size: 2rem; color: var(--color-accent); margin-bottom: 1rem;"></i>
+                        <h3>3. Reologia e Ensaios</h3>
+                        <p>Comportamento do fluido polimérico fundido e resistência do produto final.</p>
+                        <h4 class="tech-section-title">Comportamento Reológico</h4>
+                        <ul class="tech-list">
+                            <li><strong>MFI / MFR:</strong> Índice de Fluidez. Mede a taxa de escoamento (g/10min). Crucial para a escolha do processo (Injeção requer alto MFI, Extrusão baixo MFI).</li>
+                            <li><strong>Cisalhamento:</strong> Redução da viscosidade sob taxa de deformação (Fluido Pseudoplástico).</li>
+                        </ul>
+                        <h4 class="tech-section-title">Ensaios Mecânicos</h4>
+                        <p style="font-size:0.9rem;">Avaliação sistemática através de curvas Tração-Deformação, ensaio de Impacto Izod/Charpy e Módulo de Flexão técnica.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-box" style="margin-top: 2rem;">
+                <h3>4. Guia Industrial de Troubleshooting (Resolução de Defeitos)</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">Manual rápido de causa e efeito para correção em tempo real no chão de fábrica.</p>
+                <table class="compare-table" style="margin-top:0;">
+                    <thead>
+                        <tr>
+                            <th>Defeito Identificado</th>
+                            <th>Provável Causa Técnica</th>
+                            <th>Ação Corretiva Recomendada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Rechupe (Sink Marks)</strong></td>
+                            <td>Pressão de recalque insuficiente ou resfriamento ineficaz.</td>
+                            <td>Aumentar o tempo/pressão de recalque; reduzir temperatura do molde.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Efeito Diesel (Queima)</strong></td>
+                            <td>Gases confinados na cavidade sem saída de ar adequada.</td>
+                            <td>Limpar/estender saídas de gases do molde; reduzir velocidade de injeção.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Empenamento (Warpage)</strong></td>
+                            <td>Contrações volumétricas volumosas ou assimétricas.</td>
+                            <td>Equalizar o tempo de resfriamento; ajustar a temperatura das placas.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fratura do Fundido</strong></td>
+                            <td>Tensão de cisalhamento crítica excedida na matriz da extrusora.</td>
+                            <td>Aumentar a temperatura da matriz ou reduzir a rotação da rosca (RPM).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-box" style="margin-top: 2rem;">
+                <h3>5. Sustentabilidade, Reciclagem e Economia Circular</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">Legislação técnica e gestão de polímeros pós-consumo.</p>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <h4 class="tech-section-title">Reciclagem Mecânica</h4>
+                        <p style="font-size:0.9rem;">Fluxo normativo obrigatório: Triagem rigorosa, Moagem, Lavagem profunda, Secagem industrial e Extrusão para pelotização/regranulação.</p>
+                    </div>
+                    <div>
+                        <h4 class="tech-section-title">Biopolímeros Avançados</h4>
+                        <p style="font-size:0.9rem;">Diferenciação clara entre polímeros **Biobaseados** (ex: PE Verde oriundo da cana-de-açúcar) e **Biodegradáveis/Compostáveis** (ex: PLA).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-comparador" class="view-section">
+            <h2>Comparador Avançado de Propriedades Físico-Mecânicas</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Selecione dois materiais para gerar instantaneamente diagramas de rede, imagens estruturais e tabelas de conformidade.</p>
+            
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                <select id="compare-select-1" class="search-control" style="flex: 1;" onchange="app.executeComparison()"></select>
+                <select id="compare-select-2" class="search-control" style="flex: 1;" onchange="app.executeComparison()"></select>
+            </div>
+
+            <div class="compare-visual-container">
+                <div class="compare-image-card" id="compare-img-card-1"></div>
+                <div class="compare-image-card" id="compare-img-card-2"></div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="chart-box">
+                    <h3>Gráfico de Desempenho Relativo (Radar)</h3>
+                    <div class="chart-container"><canvas id="compare-chart-radar"></canvas></div>
+                </div>
+                <div class="chart-box" id="recommendation-box" style="display: flex; flex-direction: column; justify-content: center; padding: 2rem;">
+                    <h3>Recomendação Industrial de Engenharia</h3>
+                    <div id="recommendation-output" style="margin-top: 1rem; font-size: 1.1rem; color: var(--color-primary); font-weight: 600;">
+                        Selecione polímeros diferentes para analisar os cenários.
+                    </div>
+                </div>
+            </div>
+
+            <table class="compare-table" id="compare-table-element">
+                <thead>
+                    <tr>
+                        <th>Propriedades Chave</th>
+                        <th id="table-h-mat1">Material 1</th>
+                        <th id="table-h-mat2">Material 2</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <section id="view-dashboard" class="view-section">
+            <h2 style="margin-bottom: 1rem;">Dashboard Industrial Global</h2>
+            <div class="dashboard-grid">
+                <div class="chart-box">
+                    <h3>Produção Mundial de Plásticos (Milhões de Toneladas)</h3>
+                    <div class="chart-container"><canvas id="chart-producao"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <h3>Distribuição de Polímeros por Setor de Aplicação</h3>
+                    <div class="chart-container"><canvas id="chart-setores"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <h3>Índice Real de Reciclabilidade Absoluta (%)</h3>
+                    <div class="chart-container"><canvas id="chart-reciclagem"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <h3>Market Share Global dos Principais Polímeros</h3>
+                    <div class="chart-container"><canvas id="chart-market"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-quiz" class="view-section">
+            <div class="quiz-container" id="quiz-wrapper">
+                <div class="progress-bar-container">
+                    <div id="quiz-progress" class="progress-bar-fill"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span id="quiz-counter" style="font-weight: 600; color: var(--color-primary);">Pergunta 1 de 5</span>
+                    <span style="font-weight: 500; font-size: 0.9rem; color: var(--text-muted);"><i class="fa-solid fa-filter"></i> Triagem Algorítmica</span>
+                </div>
+                <h3 id="quiz-question-text" style="font-size: 1.4rem; margin-bottom: 0.5rem;">Qual o nível de Rigidez estrutural exigido para o objeto?</h3>
+                <p id="quiz-question-desc" style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Determine o comportamento mecânico contra esforços de flexão ou torção.</p>
+                
+                <ul class="options-list" id="quiz-options-container"></ul>
+                <button class="btn btn-primary" id="quiz-next-btn" style="display:none;" onclick="app.nextQuestion()">Avançar <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+
+            <div class="quiz-container" id="quiz-result-wrapper" style="display: none; text-align: center;">
+                <h2>Resultado da Triagem de Materiais</h2>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Com base nos parâmetros operacionais e restrições mecânicas fornecidas:</p>
+                
+                <div class="result-material-box" id="quiz-material-result-target"></div>
+
+                <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="app.startQuiz()"><i class="fa-solid fa-rotate-right"></i> Nova Simulação</button>
+                    <button class="btn btn-secondary" onclick="app.navigate('biblioteca')"><i class="fa-solid fa-flask"></i> Ver na Biblioteca</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-timeline" class="view-section">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Evolução Histórica dos Polímeros Modernos</h2>
+            <div class="timeline-container" id="timeline-target"></div>
+        </section>
+
+    </main>
+
+    <script>
+        const POLYMER_DATA = [
+            { id: "pead", name: "Polietileno de Alta Densidade", acronym: "PEAD (HDPE)", family: "Poliolefinas", type: "Termoplástico", inventor: "Karl Ziegler", year: "1953", density: "0.95 g/cm³", melting: "130°C", tg: "-120°C", hdt: "70°C", advantages: "Excelente resistência química, baixo custo, impermeável.", disadvantages: "Baixa resistência a UV sem aditivos, propenso a stress cracking.", stiffness: 60, thermal: 50, chemical: 85, mechanical: 55, application: "Frascos de sopro (detergentes), tubulações de PEAD, geomembranas.", color: "#1E3A8A", icon: "fa-prescription-bottle-hop", struct: "[-CH2-CH2-]n" },
+            { id: "pebd", name: "Polietileno de Baixa Densidade", acronym: "PEBD (LDPE)", family: "Poliolefinas", type: "Termoplástico", inventor: "Eric Fawcett / Reginald Gibson", year: "1933", density: "0.92 g/cm³", melting: "110°C", tg: "-110°C", hdt: "45°C", advantages: "Altíssima flexibilidade, excelente transparência em filmes.", disadvantages: "Baixa resistência mecânica, baixa rigidez estrutural.", stiffness: 30, thermal: 40, chemical: 80, mechanical: 40, application: "Filmes agrícolas, sacolas plásticas, embalagens flexíveis, bisnagas.", color: "#2563EB", icon: "fa-film", struct: "[-CH2-CH2-]n (Ramificado)" },
+            { id: "pebdl", name: "Polietileno Linear de Baixa Densidade", acronym: "PEBDL (LLDPE)", family: "Poliolefinas", type: "Termoplástico", inventor: "Equipes DuPont / UCC", year: "1950", density: "0.92 g/cm³", melting: "122°C", tg: "-115°C", hdt: "50°C", advantages: "Resistência superior à perfuração e rasgo comparado ao PEBD tradicional.", disadvantages: "Transparência ligeiramente inferior ao PEBD convencional.", stiffness: 35, thermal: 45, chemical: 82, mechanical: 50, application: "Filmes stretch para paletização, lonas industriais pesadas, geomembranas flexíveis.", color: "#3B82F6", icon: "fa-scroll", struct: "[-CH2-CH2-]n + Ramificações Curtas" },
+            { id: "pp", name: "Polipropileno", acronym: "PP", family: "Poliolefinas", type: "Termoplástico", inventor: "Giulio Natta", year: "1954", density: "0.90 g/cm³", melting: "165°C", tg: "-10°C", hdt: "100°C", advantages: "Excelente resistência à fadiga por flexão (dobradiça nativa).", disadvantages: "Frágil a baixas temperaturas, altamente suscetível à oxidação térmica.", stiffness: 65, thermal: 65, chemical: 80, mechanical: 60, application: "Potes reutilizáveis, tampas de frascos, para-choques automotivos.", color: "#0284C7", icon: "fa-box-tissue", struct: "[-CH2-CH(CH3)-]n" },
+            { id: "pvc", name: "Policloreto de Vinila", acronym: "PVC", family: "Clorados", type: "Termoplástico", inventor: "Waldo Semon", year: "1926", density: "1.38 g/cm³", melting: "175°C", tg: "80°C", hdt: "65°C", advantages: "Autoextinguível (não propaga chama), altamente versátil.", disadvantages: "Gera gás clorídrico (HCl) tóxico se degradado termicamente.", stiffness: 80, thermal: 55, chemical: 85, mechanical: 70, application: "Tubos e conexões prediais, perfis de janelas, bolsas de soro, fios e cabos.", color: "#DC2626", icon: "fa-shower", struct: "[-CH2-CHCl-]n" },
+            { id: "pet", name: "Politereftalato de Etileno", acronym: "PET", family: "Poliésteres", type: "Termoplástico", inventor: "J. R. Whinfield / J. T. Dickson", year: "1941", density: "1.38 g/cm³", melting: "260°C", tg: "75°C", hdt: "70°C", advantages: "Barreira excepcional a gases, altíssima transparência e brilho.", disadvantages: "Altamente higroscópico (requer secagem rigorosa pré-processo).", stiffness: 85, thermal: 75, chemical: 70, mechanical: 80, application: "Garrafas de bebidas carbonatadas, bandejas termoformadas, fibras têxteis.", color: "#0D9488", icon: "fa-bottle-water", struct: "[-C10H8O4-]n" },
+            { id: "ps", name: "Poliestireno", acronym: "PS", family: "Estirenícos", type: "Termoplástico", inventor: "Eduard Simon", year: "1839", density: "1.05 g/cm³", melting: "240°C", tg: "100°C", hdt: "80°C", advantages: "Excelente estética, rigidez elevada, baixo custo de moldagem.", disadvantages: "Altamente frágil (baixo impacto), péssima resistência a solventes.", stiffness: 80, thermal: 60, chemical: 40, mechanical: 50, application: "Copos descartáveis, caixas de CD, embalagens de iogurte, isolamento térmico (EPS).", color: "#4B5563", icon: "fa-glass-water", struct: "[-CH2-CH(C6H5)-]n" },
+            { id: "san", name: "Estireno Acrilonitrila", acronym: "SAN", family: "Estirenícos", type: "Termoplástico", inventor: "P&D BASF", year: "1940", density: "1.08 g/cm³", melting: "230°C", tg: "105°C", hdt: "85°C", advantages: "Excelente transparência combinada com maior rigidez e resistência térmica que o PS.", disadvantages: "Ainda mantém comportamento frágil sob impactos severos.", stiffness: 83, thermal: 65, chemical: 62, mechanical: 58, application: "Copos de liquidificador, canetas esferográficas transparentes, prateleiras de geladeira.", color: "#475569", icon: "fa-blender", struct: "[(C8H8)x•(C3H3N)y]n" },
+            { id: "abs", name: "Acrilonitrita Butadieno Estireno", acronym: "ABS", family: "Estirenícos / Engenharia", type: "Termoplástico", inventor: "P&D Industrial", year: "1948", density: "1.06 g/cm³", melting: "220°C", tg: "105°C", hdt: "95°C", advantages: "Balanço ideal entre rigidez e tenacidade extrema ao impacto.", disadvantages: "Baixa resistência a intempéries (amarela sob radiação UV).", stiffness: 75, thermal: 80, chemical: 60, mechanical: 75, application: "Carcaças de eletrodomésticos, painéis automotivos, blocos de LEGO.", color: "#D97706", icon: "fa-cubes", struct: "[C8H8•C4H6•C3H3N]n" },
+            { id: "pa", name: "Poliamida (Nylon 6,6)", acronym: "PA", family: "Poliamidas / Engenharia", type: "Termoplástico", inventor: "Wallace Carothers", year: "1935", density: "1.14 g/cm³", melting: "265°C", tg: "50°C", hdt: "90°C", advantages: "Excelente resistência mecânica, baixo atrito, alta resistência à abrasão.", disadvantages: "Alta absorção de umidade (altera dimensões e propriedades físico-mecânicas).", stiffness: 85, thermal: 90, chemical: 75, mechanical: 85, application: "Engrenagens mecânicas, lacres plásticos, coletores de admissão automotivos.", color: "#7C3AED", icon: "fa-gear", struct: "[-NH-(CH2)6-NH-CO-(CH2)4-CO-]n" },
+            { id: "pc", name: "Policicarbonato", acronym: "PC", family: "Poliésteres / Engenharia", type: "Termoplástico", inventor: "Hermann Schnell", year: "1953", density: "1.20 g/cm³", melting: "250°C", tg: "145°C", hdt: "135°C", advantages: "Resistência ao impacto praticamente indestrutível, transparência ótica.", disadvantages: "Sensível a riscos superficiais, propenso a quebras por estresse químico.", stiffness: 80, thermal: 95, chemical: 55, mechanical: 90, application: "Faróis automotivos, óculos de segurança, escudos de proteção, coberturas.", color: "#059669", icon: "fa-glasses", struct: "[-C16H14O3-]n" },
+            { id: "pbt", name: "Politereftalato de Butileno", acronym: "PBT", family: "Poliésteres / Engenharia", type: "Termoplástico", inventor: "P&D Celanese", year: "1970", density: "1.31 g/cm³", melting: "223°C", tg: "60°C", hdt: "115°C", advantages: "Altíssima rigidez dielétrica, cristalização extremamente rápida, ótima estabilidade.", disadvantages: "Sensível à hidrólise quando exposto à água quente por longos períodos.", stiffness: 88, thermal: 85, chemical: 75, mechanical: 80, application: "Conectores elétricos automotivos, carcaças de disjuntores, interruptores, chaves elétricas.", color: "#0F766E", icon: "fa-plug", struct: "[-C12H12O4-]n" },
+            { id: "pmma", name: "Polimetilmetacrilato (Acrílico)", acronym: "PMMA", family: "Acrílicos", type: "Termoplástico", inventor: "Otto Röhm", year: "1933", density: "1.18 g/cm³", melting: "200°C", tg: "105°C", hdt: "90°C", advantages: "Claridade ótica superior ao vidro, excelente resistência à radiação UV.", disadvantages: "Baixa resistência ao impacto (estilhaça), baixa resistência a solventes.", stiffness: 85, thermal: 70, chemical: 50, mechanical: 70, application: "Lanternas traseiras de veículos, displays publicitários, para-brisas de aeronaves.", color: "#06B6D4", icon: "fa-window-maximize", struct: "[-CH2-C(CH3)(COOCH3)-]n" },
+            { id: "pu", name: "Poliuretano", acronym: "PU", family: "Uretanos", type: "Termofixo", inventor: "Otto Bayer", year: "1937", density: "1.20 g/cm³", melting: "N/A", tg: "-60°C", hdt: "N/A", advantages: "Flexibilidade elastomérica com excelente resistência a rasgos e abrasão.", disadvantages: "Dificuldade drástica de reciclagem mecânica por ser termofixo reticulado.", stiffness: 40, thermal: 70, chemical: 70, mechanical: 80, application: "Espumas de colchão, solados de calçados, tintas e selantes industriais.", color: "#B45309", icon: "fa-mattress-pillow", struct: "[-R-NH-CO-O-R'-]n" },
+            { id: "epoxi", name: "Resina Epóxi", acronym: "Epóxi", family: "Termofixos estruturais", type: "Termofixo", inventor: "Pierre Castan / Paul Schlack", year: "1936", density: "1.20 g/cm³", melting: "N/A", tg: "150°C", hdt: "140°C", advantages: "Adesão estrutural impecável, resistência mecânica extrema, excelente isolamento.", disadvantages: "Tempo de cura longo, processo irreversível pós-reticulação.", stiffness: 95, thermal: 92, chemical: 88, mechanical: 92, application: "Pás de turbinas eólicas, adesivos estruturais aeronáuticos, placas de circuito impresso.", color: "#7F1D1D", icon: "fa-hammer", struct: "Matriz Reticulada Éter-Amina" },
+            { id: "eva", name: "Acetato de Vinila Etileno", acronym: "EVA", family: "Copolímeros", type: "Elastômero", inventor: "Equipes DuPont", year: "1950", density: "0.94 g/cm³", melting: "90°C", tg: "-30°C", hdt: "40°C", advantages: "Excelente amortecimento de impacto, aspecto emborrachado e leve.", disadvantages: "Baixa resistência mecânica a rasgos rasos, baixa estabilidade térmica.", stiffness: 25, thermal: 35, chemical: 60, mechanical: 45, application: "Placas de calçados, tatames esportivos, brinquedos infantis, Hot Melt.", color: "#EC4899", icon: "fa-shoe-prints", struct: "[(CH2-CH2)x(CH2-CHCOOCH3)y]n" },
+            { id: "pom", name: "Polioximetileno (Poliacetal)", acronym: "POM", family: "Poliacetais / Engenharia", type: "Termoplástico", inventor: "Hermann Staudinger", year: "1920", density: "1.41 g/cm³", melting: "175°C", tg: "-60°C", hdt: "120°C", advantages: "Altíssima estabilidade dimensional, excelente resiliência e rigidez.", disadvantages: "Libera gás formaldeído tóxico na degradação térmica por superaquecimento.", stiffness: 90, thermal: 85, chemical: 80, mechanical: 85, application: "Zíperes industriais, engrenagens de precisão, buchas, componentes cirúrgicos.", color: "#4338CA", icon: "fa-file-medical", struct: "[-CH2-O-]n" },
+            { id: "ptfe", name: "Politetrafluoroetileno (Teflon)", acronym: "PTFE", family: "Fluorados / Engenharia", type: "Termoplástico", inventor: "Roy Plunkett", year: "1938", density: "2.20 g/cm³", melting: "327°C", tg: "115°C", hdt: "120°C", advantages: "Coeficiente de atrito extremamente baixo (antiaderência absoluta), inércia química.", disadvantages: "Péssima resistência mecânica à deformação contínua (Creep), alto custo.", stiffness: 50, thermal: 100, chemical: 100, mechanical: 50, application: "Revestimentos antiaderentes, vedações químicas (fitas veda-rosca), isoladores.", color: "#111827", icon: "fa-kitchen-set", struct: "[-CF2-CF2-]n" },
+            { id: "peek", name: "Polieteretercetona", acronym: "PEEK", family: "Cetonas / Ultra-Desempenho", type: "Termoplástico", inventor: "P&D ICI", year: "1978", density: "1.32 g/cm³", melting: "343°C", tg: "143°C", hdt: "160°C", advantages: "Resistência térmica contínua extrema, suporta esterilização por autoclave repetidamente.", disadvantages: "Custo comercial extremamente proibitivo, processamento exige altíssimas temperaturas.", stiffness: 95, thermal: 100, chemical: 98, mechanical: 96, application: "Implantes ortopédicos médicos, componentes aeroespaciais críticos, conectores de poços de petróleo.", color: "#6D28D9", icon: "fa-bolt-lightning", struct: "Cadeias Aromáticas Poliariléter-Cetona" },
+            { id: "pla", name: "Ácido Polilático", acronym: "PLA", family: "Poliésteres Alifáticos", type: "Bioplástico", inventor: "Wallace Carothers", year: "1932", density: "1.24 g/cm³", melting: "160°C", tg: "60°C", hdt: "55°C", advantages: "Origem de fontes 100% renováveis, biodegradável e compostável.", disadvantages: "Baixa resistência térmica (deforma facilmente sob calor ambiente excessivo).", stiffness: 80, thermal: 45, chemical: 50, mechanical: 65, application: "Filamentos de impressão 3D (FDM), embalagens alimentícias descartáveis.", color: "#15803D", icon: "fa-leaf", struct: "[-CH(CH3)-Sub-O-]n" }
+        ];
+
+        const SELECTOR_QUIZ_QUESTIONS = [
+            {
+                text: "Qual o nível de Rigidez estrutural exigido para o seu objeto?",
+                desc: "Determina o comportamento mecânico contra esforços de deformação e flexão.",
+                key: "stiffness",
+                options: [
+                    { label: "Muito Baixo (Ultra flexível, dobrável, emborrachado)", value: "low" },
+                    { label: "Moderado (Flexível sob esforço, mas retorna à forma original)", value: "mid" },
+                    { label: "Elevado (Rígido, estrutural, não deforma facilmente)", value: "high" }
+                ]
+            },
+            {
+                text: "Qual a importância do Peso (Densidade) para o produto final?",
+                desc: "Importante para cálculo de alívio de peso estrutural ou flutuação em água (H₂O ≈ 1.00 g/cm³).",
+                key: "density",
+                options: [
+                    { label: "Mínimo peso possível (Baixíssima densidade estrutural < 1.00 g/cm³)", value: "light" },
+                    { label: "Indiferente (Materiais densos com foco estrutural estão liberados > 1.00 g/cm³)", value: "heavy" }
+                ]
+            },
+            {
+                text: "O objeto sofrerá exposição direta a Agentes Químicos ou Solventes agressivos?",
+                desc: "Avalia a estabilidade ou inércia química sob contacto contínuo.",
+                key: "chemical",
+                options: [
+                    { label: "Sim, contato severo (Ácidos, bases fortes ou combustíveis industriais)", value: "high" },
+                    { label: "Apenas contato padrão (Água, humidade ambiente ou detergentes comuns)", value: "standard" }
+                ]
+            },
+            {
+                text: "Qual a faixa térmica de operação contínua exigida para o material?",
+                desc: "Define a estabilidade sob calor sem sofrer deflexão térmica precoce (HDT).",
+                key: "thermal",
+                options: [
+                    { label: "Ambiente Normal (Abaixo de 60°C, aplicações domésticas ou descartáveis)", value: "normal" },
+                    { label: "Alta Temperatura (Operação contínua severa acima de 95°C / Engenharia)", value: "high" }
+                ]
+            },
+            {
+                text: "Qual o apelo ecológico ou apelo visual mercadológico do projeto?",
+                desc: "Filtra rotas sustentáveis (origem renovável/compostável) ou de desempenho sintético.",
+                key: "appeal",
+                options: [
+                    { label: "Sustentabilidade (Material bioplástico de fontes renováveis ou biodegradável)", value: "bio" },
+                    { label: "Desempenho Técnico de Engenharia ou Plásticos Convencionais", value: "tech" }
+                ]
+            }
+        ];
+
+        const TIMELINE_DATA = [
+            { year: "1907", title: "Baquelite", desc: "Desenvolvida por Leo Baekeland, o primeiro polímero totalmente sintético e termofixo da história." },
+            { year: "1926", title: "Policloreto de Vinila (PVC)", desc: "Descoberta de sua plastificação industrial por Waldo Semon, permitindo aplicações comerciais flexíveis." },
+            { year: "1935", title: "Nylon (Poliamida)", desc: "Wallace Carothers sintetiza a PA66 na DuPont, revolucionando o mercado têxtil e iniciando a era dos plásticos de engenharia." },
+            { year: "1954", title: "Polipropileno Isotático", desc: "Giulio Natta sintetiza o PP altamente cristalino utilizando os novos catalisadores estéreo-específicos Ziegler-Natta." }
+        ];
+
+        class PolymerHubApp {
+            constructor() {
+                this.currentTheme = localStorage.getItem('theme') || 'light';
+                this.currentFilterType = 'all';
+                this.quizIndex = 0;
+                this.userAnswers = {};
+                this.charts = {};
+            }
+
+            init() {
+                this.applyTheme(this.currentTheme);
+                this.renderBiblioteca();
+                this.setupComparatorDropdowns();
+                this.executeComparison();
+                this.renderTimeline();
+                this.initDashboardCharts();
+                this.initCanvasBackground();
+            }
+
+            applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                const icon = document.getElementById('theme-btn').querySelector('i');
+                icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+                localStorage.setItem('theme', theme);
+                
+                if (document.getElementById('compare-select-1')?.value) {
+                    this.executeComparison();
+                }
+            }
+
+            toggleTheme() {
+                this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+                this.applyTheme(this.currentTheme);
+            }
+
+            navigate(viewId) {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+                document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+                
+                const targetView = document.getElementById(`view-${viewId}`);
+                if(targetView) {
+                    targetView.classList.add('active-view');
+                    const links = document.querySelectorAll('.nav-link');
+                    links.forEach(link => {
+                        if(link.getAttribute('onclick').includes(viewId)) link.classList.add('active');
+                    });
+                    if(viewId === 'quiz') this.startQuiz();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            renderBiblioteca() {
+                const container = document.getElementById('polymers-grid');
+                container.innerHTML = '';
+                const searchVal = document.getElementById('search-poly').value.toLowerCase();
+
+                const filtered = POLYMER_DATA.filter(p => {
+                    const matchSearch = p.name.toLowerCase().includes(searchVal) || 
+                                        p.acronym.toLowerCase().includes(searchVal) || 
+                                        p.inventor.toLowerCase().includes(searchVal) || 
+                                        p.application.toLowerCase().includes(searchVal);
+                    const matchType = this.currentFilterType === 'all' || p.type === this.currentFilterType;
+                    return matchSearch && matchType;
+                });
+
+                filtered.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div class="polymer-visual-box" style="background: linear-gradient(135deg, ${p.color}dd, ${p.color});">
+                            <i class="fa-solid ${p.icon}"></i>
+                            <div style="font-weight:700; font-size:1.4rem; margin-bottom:2px;">${p.acronym}</div>
+                            <span class="visual-label">${p.struct}</span>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; gap:10px;">
+                                <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--color-primary); background:rgba(37,99,235,0.08); padding:4px 8px; border-radius:4px;">${p.type}</span>
+                            </div>
+                            <h3 style="font-size:1.2rem; margin-bottom:0.25rem;">${p.name}</h3>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+                                <i class="fa-solid fa-flask-vial"></i> ${p.family} | <i class="fa-solid fa-user"></i> ${p.inventor} (${p.year})
+                            </p>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; font-family:'JetBrains Mono', monospace; font-size:0.75rem; background:var(--bg-primary); padding:10px; border-radius:6px; margin-bottom:1rem;">
+                                <div><strong>Densidade:</strong> ${p.density}</div>
+                                <div><strong>Fusão (Tm):</strong> ${p.melting}</div>
+                                <div><strong>Tg:</strong> ${p.tg}</div>
+                                <div><strong>HDT:</strong> ${p.hdt}</div>
+                            </div>
+                            <div class="property-bar-wrapper">
+                                <div class="property-labels"><span>Resistência Química</span><strong>${p.chemical}/100</strong></div>
+                                <div class="property-track"><div class="property-fill" style="width: ${p.chemical}%"></div></div>
+                            </div>
+                            <div class="property-bar-wrapper">
+                                <div class="property-labels"><span>Módulo de Rigidez</span><strong>${p.stiffness}/100</strong></div>
+                                <div class="property-track"><div class="property-fill" style="width: ${p.stiffness}%"></div></div>
+                            </div>
+                            <div style="margin-top:1rem; font-size:0.85rem; border-top:1px solid var(--border-glass); padding-top:0.75rem;">
+                                <p style="color:var(--color-accent); margin-bottom:2px;"><strong>Prós:</strong> ${p.advantages}</p>
+                                <p style="color:#ef4444; margin-bottom:6px;"><strong>Contras:</strong> ${p.disadvantages}</p>
+                                <strong>Aplicações:</strong> ${p.application}
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            setFilterType(type) {
+                this.currentFilterType = type;
+                document.querySelectorAll('#filter-tags-container .tag-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if(btn.getAttribute('onclick').includes(type)) btn.classList.add('active');
+                });
+                this.renderBiblioteca();
+            }
+
+            filterPolymers() { this.renderBiblioteca(); }
+
+            setupComparatorDropdowns() {
+                const s1 = document.getElementById('compare-select-1');
+                const s2 = document.getElementById('compare-select-2');
+                s1.innerHTML = '';
+                s2.innerHTML = '';
+                POLYMER_DATA.forEach((p, idx) => {
+                    s1.innerHTML += `<option value="${p.id}" ${idx===0?'selected':''}>${p.acronym}</option>`;
+                    s2.innerHTML += `<option value="${p.id}" ${idx===3?'selected':''}>${p.acronym}</option>`;
+                });
+            }
+
+            executeComparison() {
+                const id1 = document.getElementById('compare-select-1').value;
+                const id2 = document.getElementById('compare-select-2').value;
+                const m1 = POLYMER_DATA.find(p => p.id === id1);
+                const m2 = POLYMER_DATA.find(p => p.id === id2);
+
+                document.getElementById('table-h-mat1').innerText = m1.acronym;
+                document.getElementById('table-h-mat2').innerText = m2.acronym;
+
+                document.getElementById('compare-img-card-1').innerHTML = `
+                    <div class="polymer-visual-box" style="background: linear-gradient(135deg, ${m1.color}dd, ${m1.color}); height:180px;">
+                        <i class="fa-solid ${m1.icon}"></i>
+                        <h3 style="color:white; font-size:1.5rem; margin-top:5px;">${m1.acronym}</h3>
+                        <span class="visual-label" style="margin-top:5px;">Estrutura: ${m1.struct}</span>
+                    </div>
+                    <div style="padding:10px; font-size:0.85rem; color:var(--text-muted);"><strong>Foco Principal:</strong> ${m1.application}</div>
+                `;
+                document.getElementById('compare-img-card-2').innerHTML = `
+                    <div class="polymer-visual-box" style="background: linear-gradient(135deg, ${m2.color}dd, ${m2.color}); height:180px;">
+                        <i class="fa-solid ${m2.icon}"></i>
+                        <h3 style="color:white; font-size:1.5rem; margin-top:5px;">${m2.acronym}</h3>
+                        <span class="visual-label" style="margin-top:5px;">Estrutura: ${m2.struct}</span>
+                    </div>
+                    <div style="padding:10px; font-size:0.85rem; color:var(--text-muted);"><strong>Foco Principal:</strong> ${m2.application}</div>
+                `;
+
+                const tbody = document.getElementById('compare-table-element').querySelector('tbody');
+                tbody.innerHTML = `
+                    <tr><td><strong>Família Química</strong></td><td>${m1.family}</td><td>${m2.family}</td></tr>
+                    <tr><td><strong>Densidade</strong></td><td>${m1.density}</td><td>${m2.density}</td></tr>
+                    <tr><td><strong>Temperatura Fusão (Tm)</strong></td><td>${m1.melting}</td><td>${m2.melting}</td></tr>
+                    <tr><td><strong>Transição Vítrea (Tg)</strong></td><td>${m1.tg}</td><td>${m2.tg}</td></tr>
+                    <tr><td><strong>Deflexão Térmica (HDT)</strong></td><td>${m1.hdt}</td><td>${m2.hdt}</td></tr>
+                    <tr><td><strong>Módulo de Rigidez</strong></td><td>${m1.stiffness}/100</td><td>${m2.stiffness}/100</td></tr>
+                    <tr><td><strong>Resistência Química</strong></td><td>${m1.chemical}/100</td><td>${m2.chemical}/100</td></tr>
+                `;
+
+                const recOutput = document.getElementById('recommendation-output');
+                recOutput.innerText = m1.stiffness > m2.stiffness ? 
+                    `Escolha o ${m1.acronym} para projetos estruturais de alta rigidez. O ${m2.acronym} performará melhor em cenários flexíveis.` : 
+                    `O ${m2.acronym} possui maior estabilidade dimensional sob cargas mecânicas contínuas em relação ao ${m1.acronym}.`;
+
+                this.updateCompareRadarChart(m1, m2);
+            }
+
+            updateCompareRadarChart(m1, m2) {
+                if(this.charts['compareRadar']) this.charts['compareRadar'].destroy();
+                const ctx = document.getElementById('compare-chart-radar').getContext('2d');
+                
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const gridColor = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.1)';
+                const angleLineColor = isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.1)';
+                const textColor = isDark ? '#9ca3af' : '#64748b';
+
+                this.charts['compareRadar'] = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Mecânica', 'Térmica', 'Química', 'Rigidez'],
+                        datasets: [
+                            { 
+                                label: m1.acronym, 
+                                data: [m1.mechanical, m1.thermal, m1.chemical, m1.stiffness], 
+                                backgroundColor: isDark ? 'rgba(37, 99, 235, 0.25)' : 'rgba(37, 99, 235, 0.2)', 
+                                borderColor: '#2563EB',
+                                pointBackgroundColor: '#2563EB'
+                            },
+                            { 
+                                label: m2.acronym, 
+                                data: [m2.mechanical, m2.thermal, m2.chemical, m2.stiffness], 
+                                backgroundColor: isDark ? 'rgba(6, 182, 212, 0.25)' : 'rgba(6, 182, 212, 0.2)', 
+                                borderColor: '#06B6D4',
+                                pointBackgroundColor: '#06B6D4'
+                            }
+                        ]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: textColor }
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: { color: angleLineColor },
+                                grid: { color: gridColor },
+                                pointLabels: {
+                                    color: textColor,
+                                    font: { size: 12, weight: '600' }
+                                },
+                                ticks: {
+                                    color: textColor,
+                                    backdropColor: 'transparent'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            startQuiz() {
+                this.quizIndex = 0; 
+                this.userAnswers = {};
+                document.getElementById('quiz-wrapper').style.display = 'block';
+                document.getElementById('quiz-result-wrapper').style.display = 'none';
+                this.loadQuizQuestion();
+            }
+
+            loadQuizQuestion() {
+                const current = SELECTOR_QUIZ_QUESTIONS[this.quizIndex];
+                document.getElementById('quiz-counter').innerText = `Pergunta ${this.quizIndex + 1} de ${SELECTOR_QUIZ_QUESTIONS.length}`;
+                document.getElementById('quiz-question-text').innerText = current.text;
+                document.getElementById('quiz-question-desc').innerText = current.desc;
+                document.getElementById('quiz-progress').style.width = `${(this.quizIndex / SELECTOR_QUIZ_QUESTIONS.length) * 100}%`;
+
+                const container = document.getElementById('quiz-options-container');
+                container.innerHTML = '';
+                document.getElementById('quiz-next-btn').style.display = 'none';
+
+                current.options.forEach((opt) => {
+                    const li = document.createElement('li');
+                    li.className = 'option-item';
+                    li.innerHTML = `<i class="fa-regular fa-circle"></i> <span>${opt.label}</span>`;
+                    li.onclick = () => {
+                        document.querySelectorAll('.option-item').forEach(el => {
+                            el.classList.remove('selected');
+                            el.querySelector('i').className = 'fa-regular fa-circle';
+                        });
+                        li.classList.add('selected');
+                        li.querySelector('i').className = 'fa-solid fa-circle-check';
+                        
+                        this.userAnswers[current.key] = opt.value;
+                        document.getElementById('quiz-next-btn').style.display = 'inline-flex';
+                    };
+                    container.appendChild(li);
+                });
+            }
+
+            nextQuestion() {
+                this.quizIndex++;
+                if(this.quizIndex < SELECTOR_QUIZ_QUESTIONS.length) {
+                    this.loadQuizQuestion();
+                } else {
+                    this.calculatePerfectMaterial();
+                }
+            }
+
+            calculatePerfectMaterial() {
+                document.getElementById('quiz-wrapper').style.display = 'none';
+                document.getElementById('quiz-result-wrapper').style.display = 'block';
+
+                let bestMatch = null;
+                let maxScore = -1000;
+                
+                // NOTA DE CORTE MÍNIMA EXIGIDA PARA EVITAR RECOMENDAÇÕES COERCITIVAS INCORRETAS
+                const NOTA_CORTE_MINIMA = 65; 
+
+                POLYMER_DATA.forEach(p => {
+                    let score = 0;
+                    let descartado = false; // Flag para exclusão técnica imediata
+                    const densNum = parseFloat(p.density);
+                    const meltNum = parseFloat(p.melting) || 0;
+                    const hdtNum = parseFloat(p.hdt) || 0;
+
+                    // 1. Validação Técnica de Rigidez
+                    if (this.userAnswers.stiffness === 'low') {
+                        if (p.stiffness <= 45) score += 35;
+                        else descartado = true; // Exclui polímeros rígidos de engenharia se o projeto exige flexibilidade
+                    } else if (this.userAnswers.stiffness === 'mid') {
+                        if (p.stiffness > 45 && p.stiffness <= 70) score += 35;
+                        else score -= 15;
+                    } else if (this.userAnswers.stiffness === 'high') {
+                        if (p.stiffness > 70) score += 35;
+                        else descartado = true; // Exclui elastômeros e filmes muito flexíveis
+                    }
+
+                    // 2. Validação Técnica de Densidade (Flutuação / Alívio de Peso)
+                    if (this.userAnswers.density === 'light') {
+                        if (densNum < 1.00) score += 20;
+                        else score -= 25; // Penaliza pesados
+                    } else if (this.userAnswers.density === 'heavy') {
+                        if (densNum >= 1.00) score += 20;
+                        else score += 5; // Leves também servem se a densidade é indiferente
+                    }
+
+                    // 3. Validação de Resistência Química Severa
+                    if (this.userAnswers.chemical === 'high') {
+                        if (p.chemical >= 75) score += 25;
+                        else descartado = true; // Filtro Eliminatório: Exclui materiais com baixa resistência a solventes (ex: PS, PMMA, PC, ABS)
+                    } else {
+                        score += 15;
+                    }
+
+                    // 4. Validação Térmica Restritiva
+                    if (this.userAnswers.thermal === 'high') {
+                        if (hdtNum >= 90 || meltNum >= 170 || p.id === 'ptfe' || p.id === 'peek') score += 25;
+                        else descartado = true; // Filtro Eliminatório: Elimina polímeros com baixa estabilidade térmica (ex: PEBD, EVA, PLA)
+                    } else {
+                        if (hdtNum < 90) score += 20;
+                        else score += 10;
+                    }
+
+                    // 5. Validação de Rota Ecológica (Apelo de Mercado)
+                    if (this.userAnswers.appeal === 'bio') {
+                        if (p.type === 'Bioplástico') score += 45;
+                        else score -= 45; // Penaliza severamente rotas fósseis não-renováveis se o usuário exige bio
+                    } else {
+                        if (p.type !== 'Bioplástico') score += 15;
+                        else score += 5;
+                    }
+
+                    // Grava o melhor candidato contanto que não tenha sido desclassificado por restrições
+                    if (!descartado && score > maxScore) {
+                        maxScore = score;
+                        bestMatch = p;
+                    }
+                });
+
+                const target = document.getElementById('quiz-material-result-target');
+
+                // CASO DE NÃO ENCONTRAR RESPOSTA TÉCNICA APROXIMADA OU COERENTE
+                if (!bestMatch || maxScore < NOTA_CORTE_MINIMA) {
+                    target.innerHTML = `
+                        <div class="polymer-visual-box" style="background: linear-gradient(135deg, #475569, #1e293b); height: 180px;">
+                            <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i>
+                            <h2 style="color:white; font-size:1.5rem; margin-bottom:5px;">Incompatibilidade Técnica</h2>
+                            <span class="visual-label">Nenhum Polímero Correspondente</span>
+                        </div>
+                        <div style="padding: 2.5rem; text-align: center;">
+                            <h3 style="margin-bottom: 1rem; color: var(--text-main); font-size:1.25rem;">Combinação Inviável na Biblioteca Atual</h3>
+                            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+                                Os parâmetros estruturais inseridos são fisicamente ou comercialmente contraditórios para os polímeros catalogados. 
+                                <br><br>
+                                <strong>Exemplo clássico:</strong> Exigir um material de <em>Alta Resistência Térmica</em> (Ex: operação industrial >100°C) que seja simultaneamente um <em>Bioplástico de Baixo Custo</em> (como o PLA puro, que sofre deflexão severa a partir de 55°C), ou demandar <em>Resistência Química a Solventes Fortes</em> utilizando matrizes amorfas vulneráveis a estresse cracking químico.
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // CASO ENCONTRE O MATERIAL PERFEITO COERENTE
+                target.innerHTML = `
+                    <div class="polymer-visual-box" style="background: linear-gradient(135deg, ${bestMatch.color}dd, ${bestMatch.color}); height: 200px;">
+                        <i class="fa-solid ${bestMatch.icon}"></i>
+                        <h2 style="color:white; font-size:2rem; margin-bottom:5px;">${bestMatch.acronym}</h2>
+                        <span class="visual-label">Mapeamento Estrutural: ${bestMatch.struct}</span>
+                    </div>
+                    <div style="padding: 2rem;">
+                        <h3 style="margin-bottom: 0.5rem; color: var(--text-main); font-size:1.4rem;">${bestMatch.name}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                            <strong>Família:</strong> ${bestMatch.family} | <strong>Classificação:</strong> ${bestMatch.type}
+                        </p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; background: var(--bg-primary); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--border-glass);">
+                            <div><strong>Densidade:</strong> ${bestMatch.density}</div>
+                            <div><strong>Ponto de Fusão (Tm):</strong> ${bestMatch.melting}</div>
+                            <div><strong>Índice de Rigidez:</strong> ${bestMatch.stiffness}/100</div>
+                            <div><strong>Inércia Química:</strong> ${bestMatch.chemical}/100</div>
+                        </div>
+
+                        <p style="margin-bottom: 0.5rem; font-size:0.95rem; line-height: 1.5;">
+                            <strong>Parecer Técnico de Engenharia:</strong> O algoritmo selecionou o ${bestMatch.acronym} através da validação das equações limitantes de projeto. O polímero atende à zona de rigidez selecionada (${bestMatch.stiffness}/100), respeita os limites mecânicos sob tensões contínuas e valida o critério térmico com uma deflexão robusta (HDT: ${bestMatch.hdt}).
+                        </p>
+                        <p style="color: var(--color-accent); font-size:0.9rem; margin-top: 1rem;"><strong>Aplicações Industriais Homologadas:</strong> ${bestMatch.application}</p>
+                    </div>
+                `;
+            }
+
+            renderTimeline() {
+                const container = document.getElementById('timeline-target');
+                container.innerHTML = '';
+                TIMELINE_DATA.forEach(t => {
+                    const item = document.createElement('div');
+                    item.className = 'timeline-item';
+                    item.innerHTML = `
+                        <div class="timeline-content">
+                            <span style="font-weight:700; color:var(--color-primary); font-size:1.1rem; font-family:'JetBrains Mono';">${t.year}</span>
+                            <h3 style="margin:0.25rem 0; font-size:1.15rem;">${t.title}</h3>
+                            <p style="color:var(--text-muted); font-size:0.9rem;">${t.desc}</p>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            initDashboardCharts() {
+                const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#64748b', font: { size: 11 } } } } };
+                new Chart(document.getElementById('chart-producao').getContext('2d'), { type: 'bar', data: { labels: ['2000', '2010', '2020', '2026'], datasets: [{ label: 'Produção (Mton)', data: [180, 270, 370, 410], backgroundColor: '#2563EB' }] }, options: opt });
+                new Chart(document.getElementById('chart-setores').getContext('2d'), { type: 'pie', data: { labels: ['Embalagens', 'Construção', 'Automotivo', 'Outros'], datasets: [{ data: [40, 20, 10, 30], backgroundColor: ['#2563EB', '#06B6D4', '#10B981', '#64748b'] }] }, options: opt });
+                new Chart(document.getElementById('chart-reciclagem').getContext('2d'), { type: 'bar', data: { labels: ['PET', 'PEAD', 'PP', 'PVC'], datasets: [{ label: 'Taxa Real %', data: [32, 24, 14, 6], backgroundColor: '#10B981' }] }, options: opt });
+                new Chart(document.getElementById('chart-market').getContext('2d'), { type: 'doughnut', data: { labels: ['Poliolefinas', 'Estirenícos', 'Clorados', 'Engenharia'], datasets: [{ data: [55, 15, 15, 15], backgroundColor: ['#2563EB', '#06B6D4', '#10B981', '#64748b'] }] }, options: opt });
+            }
+
+            initCanvasBackground() {
+                const canvas = document.getElementById('hero-canvas');
+                if(!canvas) return;
+                const ctx = canvas.getContext('2d');
+                let w = canvas.width = canvas.offsetWidth;
+                let h = canvas.height = canvas.offsetHeight;
+                const particles = Array.from({ length: 30 }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6 }));
+                
+                function animate() {
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.fillStyle = 'rgba(37, 99, 235, 0.3)';
+                    ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)';
+                    particles.forEach((p, idx) => {
+                        p.x += p.vx; p.y += p.vy;
+                        if (p.x < 0 || p.x > w) p.vx *= -1;
+                        if (p.y < 0 || p.y > h) p.vy *= -1;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+                        for (let j = idx + 1; j < particles.length; j++) {
+                            const p2 = particles[j];
+                            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                            if (dist < 110) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+                        }
+                    });
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            }
+        }
+
+        const app = new PolymerHubApp();
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
